@@ -9,7 +9,7 @@ site:
     es: Académico
     ca: Acadèmic
 
-design: designs/academic.yaml
+design: designs/bitscape.yaml
 sections:
   - summary
   - interests

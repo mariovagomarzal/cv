@@ -9,7 +9,7 @@ site:
     es: General
     ca: General
 
-design: designs/general.yaml
+design: designs/bitscape.yaml
 sections:
   - summary
   - education

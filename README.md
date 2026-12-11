@@ -23,7 +23,7 @@ small viewer, built from the same data, whenever the main branch changes.
 - `secrets/`: the personal data of the private CVs, encrypted with sops for the keys in `.sops.yaml`.
 - `settings.yaml`: the RenderCV settings, shared by all the CVs.
 - `scripts/build.py`: composes the RenderCV input of each CV, renders it and builds the website.
-- `site/`: the viewer of the website and the script that draws its logo.
+- `site/`: the viewer of the website, with the style and the land of mariovagomarzal.com.
 - `output/` and `dist/`: the rendered CVs and the built website (not tracked by Git).
 
 ## Development environment

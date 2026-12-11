@@ -9,14 +9,15 @@ A design is a RenderCV design file in `designs/`, for what its options cannot ex
   alone, since RenderCV's own rules take precedence);
 - a folder of the same name with RenderCV template overrides, as RenderCV looks for them in the theme folder.
 
-The fonts the designs need are taken from the folder in the `CV_FONTS` environment variable, which the development
-shell sets.
+The design is set in EB Garamond, which RenderCV brings. Any other font a design needs is taken from the folder in the
+`CV_FONTS` environment variable, if it is set.
 
 Private CVs also include the secrets in `secrets/cv.yaml`, encrypted with sops. That file mirrors the RenderCV input
 (for example, `cv.phone`), follows the same rules as the content, and is merged over the public CV.
 
 The website shows the public CVs with the viewer in `site/`. The `site` keys of the variant and locale files name
-them on the website and order them, and `site/logo.ts` draws the logo with lattice.
+them on the website and order them; the viewer takes the style and the land of mariovagomarzal.com from bitscape-ui
+and bitscape.
 """
 
 import argparse
@@ -186,12 +187,11 @@ def all_combinations() -> list[tuple[str, str]]:
 
 def prepare_build_folder(folder: Path, variant: str, locale: str) -> None:
     """Gather next to the RenderCV input the fonts and the template overrides that RenderCV looks for there."""
-    fonts = os.environ.get("CV_FONTS")
-    if not fonts:
-        raise BuildError("CV_FONTS is not set, run the build inside the development shell")
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
-    (folder / "fonts").symlink_to(fonts)
+    fonts = os.environ.get("CV_FONTS")
+    if fonts:
+        (folder / "fonts").symlink_to(fonts)
 
     design_path = ROOT / load_yaml(VARIANTS_DIR / f"{variant}.yaml")["design"]
     theme_folder = folder / load_yaml(design_path)["design"]["theme"]
@@ -272,28 +272,6 @@ def site_manifest() -> dict[str, Any]:
     }
 
 
-def lattice_logo() -> dict[str, str]:
-    """Draw the favicon and the inline logo with lattice, which runs on Deno."""
-    result = subprocess.run(
-        [
-            "deno",
-            "run",
-            "--allow-env",
-            "--allow-read",
-            "--allow-net=registry.npmjs.org",
-            "--node-modules-dir=none",
-            "--no-lock",
-            str(SITE_SOURCE_DIR / "logo.ts"),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise BuildError(f"could not draw the logo: {result.stderr.strip()}")
-    return json.loads(result.stdout)
-
-
 def build_site() -> None:
     """Build the website from the rendered public CVs: one viewer for every variant, and one for each of them."""
     manifest = site_manifest()
@@ -307,16 +285,12 @@ def build_site() -> None:
             raise BuildError(f"the {name} CV is not rendered, run render-all first")
         shutil.copy(pdfs[0], SITE_DIR / f"{name}.pdf")
 
-    logo = lattice_logo()
-    (SITE_DIR / "favicon.svg").write_text(logo["favicon"], encoding="utf-8")
-
     template = (SITE_SOURCE_DIR / "index.html").read_text(encoding="utf-8")
     for fixed in [None, *(variant["id"] for variant in manifest["variants"])]:
         page = {**manifest, "fixed": fixed}
         replacements = {
             "{{root}}": "../" if fixed else "",
             "{{name}}": html.escape(manifest["name"]),
-            "{{logo}}": logo["inline"],
             # Escaped so that no string can close the script element the manifest is embedded in.
             "{{manifest}}": json.dumps(page, ensure_ascii=False).replace("</", "<\\/"),
         }

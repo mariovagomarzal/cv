@@ -1,12 +1,13 @@
 {#
-  The rule runs under the title and leaves a gap around the letters that cross it, as an underline does: the title is
-  underlined and a line at the same height takes the rule to the margin. Its thickness and color come from the design.
+  The title of a section in small spaced capitals, as the website labels its parts, and a hairline from it to the
+  margin. The rule takes its thickness and its grey from the design; the title, the colour of the text.
 #}
 {% set section_title = '#context {'
   ~ ' let config = rendercv-config.get();'
   ~ ' let rule = config.at("section-titles-line-thickness") + config.at("colors-section-titles");'
-  ~ ' underline(stroke: rule, offset: 0.12em, evade: true, text(fill: config.at("colors-body"))[' ~ section_title ~ ']);'
-  ~ ' box(width: 1fr, height: 0pt, place(dy: 0.12em, line(length: 100%, stroke: rule)))'
+  ~ ' text(fill: config.at("colors-body"), tracking: 0.16em, weight: "regular", upper[' ~ section_title ~ ']);'
+  ~ ' h(0.9em);'
+  ~ ' box(width: 1fr, height: 0pt, place(dy: -0.3em, line(length: 100%, stroke: rule)))'
   ~ ' }' %}
 {% include "typst/SectionBeginning.j2.typ" %}
 {#
@@ -20,7 +21,7 @@
   stroke: none,
   inset: 0pt,
   column-gutter: 3em,
-  row-gutter: 0.9em,
-  ..it.children.map(item => par(justify: false, hanging-indent: 1em, box(width: 1em)[–] + item.body)),
+  row-gutter: 0.75em,
+  ..it.children.map(item => par(justify: false, hanging-indent: 1em, box(width: 1em, pixel) + item.body)),
 )
 {% endif %}

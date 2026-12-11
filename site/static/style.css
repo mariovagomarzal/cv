@@ -1,151 +1,136 @@
-/* The viewer, on lattice's palette and typefaces, after the look of mariovagomarzal.com. */
+/* The viewer, over bitscape-ui, after the inner pages of mariovagomarzal.com: a band of land at the top with the bar
+   over it, and the CV on a sheet of paper below, edge to edge. */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
+:root {
+  --band: clamp(118px, 17vh, 168px);
 }
 
 body {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: var(--band) 1fr;
+  height: 100vh;
   height: 100dvh;
-  font-family: "Space Grotesk", system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--color-text);
-  background: var(--color-base);
-  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
 }
 
-::selection {
-  background: var(--color-orange);
-  color: var(--color-base);
+canvas#bitscape {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
 }
 
-.header {
+/* ---- the bar: the name on the left, the choices on the right, then the switch */
+.bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
-  border-bottom: 1px solid var(--color-border);
+  align-content: flex-start;
+  gap: 12px 2.4em;
+  padding: 10px calc(var(--pad) + 48px) 0 var(--pad);
+  min-height: 60px;
+  font-size: 18px;
 }
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: inherit;
-  text-decoration: none;
+.bar .home {
+  margin-right: auto;
+  font-size: 21px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
 }
-
-.logo svg {
-  display: block;
-  width: 2rem;
-  height: 2rem;
-}
-
-.name {
-  font-family: "Space Mono", ui-monospace, monospace;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
 .controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
+  align-items: baseline;
+  gap: 8px 2.2em;
 }
-
 .group {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: baseline;
+  gap: 0.9em;
 }
-
 .group[hidden] {
   display: none;
 }
-
-.label {
-  font-family: "Space Mono", ui-monospace, monospace;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-muted);
-}
-
-.options {
-  display: flex;
-}
-
-/* Bordered boxes that light up in the accent, like the controls of the website. */
+/* the labels and the choices in small spaced capitals, as the website's links */
+.label,
 .option,
 .download {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.label {
+  color: var(--muted);
+}
+.options {
+  display: flex;
+  gap: 1.2em;
+}
+.option {
   appearance: none;
-  padding: 0.3rem 0.7rem;
-  border: 1px solid var(--color-border);
-  background: var(--color-base);
-  font: inherit;
-  font-size: 0.875rem;
-  color: var(--color-muted);
-  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  color: inherit;
   cursor: pointer;
-  transition:
-    background 250ms,
-    color 250ms,
-    border-color 250ms;
 }
-
-.option + .option {
-  margin-left: -1px;
+/* the choice made marked as the page you are on is, by the rule under the word, drawn from the left */
+.option .name {
+  padding-bottom: 0.12em;
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat left 100% / 0 1px;
+  transition: background-size 0.3s ease;
 }
-
-.option:hover,
-.option:focus-visible,
-.download:hover,
-.download:focus-visible {
-  position: relative;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-color: var(--color-orange);
+.option:is(:hover, :focus-visible, [aria-pressed='true']) .name {
+  background-size: 100% 1px;
 }
-
-.option[aria-pressed="true"] {
-  position: relative;
-  color: var(--color-text);
-  border-color: var(--color-orange);
+.option:focus-visible {
+  outline: none;
 }
-
 .download {
-  border-color: var(--color-orange);
-  background: var(--color-orange);
-  color: var(--color-base);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.switch {
+  position: absolute;
+  top: 9px;
+  right: calc(var(--pad) - 8px);
 }
 
-.download:hover,
-.download:focus-visible {
-  color: var(--color-orange);
-}
-
-:focus-visible {
-  outline: 1px solid var(--color-orange);
-  outline-offset: 3px;
-}
-
-/* The viewer takes everything below the header, edge to edge. */
-.viewer {
+/* ---- the sheet, with the CV on it */
+.sheet {
+  position: relative;
+  z-index: 1;
   min-height: 0;
 }
-
-.viewer iframe {
+.sheet iframe {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
-  background: var(--color-surface);
+  background: var(--paper);
+}
+
+/* ---- narrow screens: the choices under the name */
+@media (max-width: 760px) {
+  :root {
+    --pad: clamp(18px, 5vw, 32px);
+    --band: auto;
+  }
+  body {
+    grid-template-rows: auto 1fr;
+  }
+  .bar {
+    padding-bottom: 18px;
+  }
+  .controls {
+    order: 3;
+    width: 100%;
+  }
 }
