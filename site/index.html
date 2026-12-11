@@ -1,34 +1,45 @@
 <!doctype html>
 <!-- The template of the viewer pages, filled in by `scripts/build.py site`. -->
-<html lang="en" data-root="{{root}}">
+<html lang="en" data-theme="light" data-root="{{root}}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- The same format as the pages of mariovagomarzal.com. -->
-    <title>cv — {{name}}</title>
-    <link rel="icon" href="{{root}}favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap"
-    />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mariovagomarzal/lattice@0.2.0/dist/lattice.css" />
-    <link rel="stylesheet" href="{{root}}style.css" />
-    <!-- Set before the first paint, so that a dark system never flashes the light palette. -->
+    <title>CV | {{name}}</title>
+    <!-- The theme chosen before (or the system's), before the first paint, as bitscape-ui's themeScript sets it. -->
     <script>
-      document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      (() => {
+        let t = null;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.setProperty('--bs-dark', t === 'dark' ? '1' : '0');
+      })();
+    </script>
+    <!-- The style and the land of mariovagomarzal.com, from their packages. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bitscape-ui@0.2.0/css/ui.css" />
+    <link rel="stylesheet" href="{{root}}style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "bitscape": "https://cdn.jsdelivr.net/npm/bitscape@0.1.0/dist/bitscape.js",
+          "bitscape/tokens": "https://cdn.jsdelivr.net/npm/bitscape@0.1.0/dist/tokens.js",
+          "bitscape-ui": "https://cdn.jsdelivr.net/npm/bitscape-ui@0.2.0/dist/ui.js",
+          "minisearch": "https://cdn.jsdelivr.net/npm/minisearch@7.2.0/+esm"
+        }
+      }
     </script>
     <script type="application/json" id="manifest">{{manifest}}</script>
-    <script src="{{root}}viewer.js" defer></script>
+    <script type="module" src="{{root}}viewer.js"></script>
   </head>
   <body>
-    <header class="header">
-      <a class="brand" href="https://mariovagomarzal.com">
-        <span class="logo" aria-hidden="true">{{logo}}</span>
-        <span class="name">Mario's CV</span>
-      </a>
-      <nav class="controls">
+    <canvas id="bitscape" aria-hidden="true"></canvas>
+    <!-- The bar over the band of land: the name home, the choices of the CV, and the switch of day and night. -->
+    <header class="bar">
+      <a class="home" href="https://mariovagomarzal.com"><span class="name">{{name}}</span></a>
+      <nav class="controls" aria-label="CV">
         <div class="group" id="variant-group" role="group" aria-labelledby="variant-label">
           <span class="label" id="variant-label" data-string="variant"></span>
           <div class="options" id="variants"></div>
@@ -37,10 +48,12 @@
           <span class="label" id="locale-label" data-string="language"></span>
           <div class="options" id="locales"></div>
         </div>
-        <a class="download" id="download" download data-string="download"></a>
+        <a class="download" id="download" download><span class="name" data-string="download"></span><svg class="out" viewBox="0 0 12 12" aria-hidden="true"><path pathLength="1" d="M2.5 9.5 9.5 2.5" /><path pathLength="1" d="M4 2.5h5.5V8" /></svg></a>
       </nav>
+      <bs-theme-switch class="switch"></bs-theme-switch>
     </header>
-    <main class="viewer">
+    <!-- The CV on a sheet of paper, below the band. -->
+    <main class="sheet">
       <iframe id="pdf"></iframe>
     </main>
   </body>
