@@ -40,7 +40,7 @@ design:
       section_titles: false
   header:
     alignment: center
-    space_below_name: 0.35cm
+    space_below_name: 0.6cm
     space_below_headline: 0.4cm
     space_below_connections: 0.55cm
     connections:
