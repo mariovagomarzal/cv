@@ -29,9 +29,9 @@ cv:
   overrides:
     academic:
       headline:
-        en: Mathematician interested in type theory, category theory and formalized mathematics
-        es: Matemático interesado en la teoría de tipos, la teoría de categorías y las matemáticas formalizadas
-        ca: Matemàtic interessat en la teoria de tipus, la teoria de categories i les matemàtiques formalitzades
+        en: Mathematician working on category theory and formalization
+        es: Matemático dedicado a la teoría de categorías y la formalización
+        ca: Matemàtic dedicat a la teoria de categories i la formalització
 
 sections:
   summary:
