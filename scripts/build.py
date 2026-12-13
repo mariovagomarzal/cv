@@ -16,8 +16,7 @@ Private CVs also include the secrets in `secrets/cv.yaml`, encrypted with sops. 
 (for example, `cv.phone`), follows the same rules as the content, and is merged over the public CV.
 
 The website shows the public CVs with the viewer in `site/`. The `site` keys of the variant and locale files name
-them on the website and order them; the viewer takes the style and the land of mariovagomarzal.com from bitscape-ui
-and bitscape.
+them on the website and order them; the viewer takes the style of mariovagomarzal.com from bitscape-ui.
 """
 
 import argparse

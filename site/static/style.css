@@ -1,25 +1,12 @@
-/* The viewer, over bitscape-ui, after the inner pages of mariovagomarzal.com: a band of land at the top with the bar
-   over it, and the CV on a sheet of paper below, edge to edge. */
-
-:root {
-  --band: clamp(118px, 17vh, 168px);
-}
+/* The viewer, over bitscape-ui, after the bar of mariovagomarzal.com: on a sheet of paper, the bar with the choices
+   of the CV, and the CV itself in everything below it, edge to edge. */
 
 body {
   display: grid;
-  grid-template-rows: var(--band) 1fr;
+  grid-template-rows: auto 1fr;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-}
-
-canvas#bitscape {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  image-rendering: pixelated;
 }
 
 /* ---- the bar: the name on the left, the choices on the right, then the switch */
@@ -29,10 +16,10 @@ canvas#bitscape {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  align-content: flex-start;
-  gap: 12px 2.4em;
-  padding: 10px calc(var(--pad) + 48px) 0 var(--pad);
+  gap: 10px 1.2em;
+  padding: 12px calc(var(--pad) + 40px) 12px var(--pad);
   min-height: 60px;
+  border-bottom: 1px solid var(--rule);
   font-size: 18px;
 }
 .bar .home {
@@ -45,7 +32,7 @@ canvas#bitscape {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 2.2em;
+  gap: 8px 1.2em;
 }
 .group {
   display: flex;
@@ -69,7 +56,7 @@ canvas#bitscape {
 }
 .options {
   display: flex;
-  gap: 1.2em;
+  gap: 1em;
 }
 .option {
   appearance: none;
@@ -103,13 +90,11 @@ canvas#bitscape {
   right: calc(var(--pad) - 8px);
 }
 
-/* ---- the sheet, with the CV on it */
-.sheet {
-  position: relative;
-  z-index: 1;
+/* ---- the CV */
+.viewer {
   min-height: 0;
 }
-.sheet iframe {
+.viewer iframe {
   display: block;
   width: 100%;
   height: 100%;
@@ -121,13 +106,6 @@ canvas#bitscape {
 @media (max-width: 760px) {
   :root {
     --pad: clamp(18px, 5vw, 32px);
-    --band: auto;
-  }
-  body {
-    grid-template-rows: auto 1fr;
-  }
-  .bar {
-    padding-bottom: 18px;
   }
   .controls {
     order: 3;

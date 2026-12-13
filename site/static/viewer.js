@@ -1,8 +1,7 @@
-// Shows the CV chosen with the controls and keeps the choice in the address, over a land of bitscape, new on every
-// visit, stopped by day or by night as the switch says, with a mist under the bar so that its words read.
+// Shows the CV chosen with the controls and keeps the choice in the address; the switch fades the page from day to
+// night.
 
-import { createBitscape } from "bitscape";
-import { mountSwitch, themeOf } from "bitscape-ui";
+import { mountSwitch } from "bitscape-ui";
 
 const manifest = JSON.parse(document.getElementById("manifest").textContent);
 const root = document.documentElement.dataset.root;
@@ -75,7 +74,6 @@ function update() {
 
   const query = new URLSearchParams({ ...(manifest.fixed ? {} : { variant: state.variant }), lang: state.locale });
   history.replaceState(null, "", `?${query}`);
-  requestAnimationFrame(mist);
 }
 
 function select(key) {
@@ -85,30 +83,7 @@ function select(key) {
   };
 }
 
-// ---- the land, and the switch that turns it from day to night
-const DAY = 0.42;
-const NIGHT = 0.92;
-const canvas = document.getElementById("bitscape");
-const land = createBitscape(canvas, {
-  seed: "",
-  time: { start: themeOf() === "dark" ? NIGHT : DAY, dayLength: 0 },
-  camera: { pitch: 36 },
-  lens: { mode: "real" },
-});
-mountSwitch(document.querySelector("bs-theme-switch"), {
-  onTurn: (theme, seconds) => land?.setTime(theme === "dark" ? NIGHT : DAY, seconds, "forward"),
-});
-
-// the mist under the words of the bar, laid again whenever they move
-function mist() {
-  const c = canvas.getBoundingClientRect();
-  const zones = [...document.querySelectorAll(".bar .home, .bar .group:not([hidden]), .bar .download, .bar .switch")]
-    .map((el) => el.getBoundingClientRect())
-    .map((r) => [(r.left - c.left) / c.width, (r.top - c.top) / c.height, r.width / c.width, r.height / c.height]);
-  land?.set({ quiet: { amount: 0.7, dither: 0.4, reach: 0.24, zones } });
-}
-new ResizeObserver(() => requestAnimationFrame(mist)).observe(document.querySelector(".bar"));
-document.fonts.ready.then(mist);
+mountSwitch(document.querySelector("bs-theme-switch"));
 
 document.getElementById("variant-group").hidden = Boolean(manifest.fixed);
 update();
