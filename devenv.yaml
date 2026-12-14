@@ -3,8 +3,6 @@
 inputs:
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  git-hooks:
-    url: github:cachix/git-hooks.nix
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
+  # Upstream Nixpkgs, only for convco: the rolling set's build of it fails against its libgit2.
+  nixpkgs-unstable:
+    url: github:NixOS/nixpkgs/nixpkgs-unstable
