@@ -1,0 +1,25 @@
+# The hooks run on every commit, installed by the development shell (`prek install`).
+exclude = '(\.lock)$'
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v6.0.0"
+hooks = [
+    { id = "trailing-whitespace" },
+    { id = "end-of-file-fixer" },
+    { id = "check-toml" },
+    { id = "check-yaml" },
+    { id = "check-merge-conflict" },
+]
+
+[[repos]]
+repo = "local"
+hooks = [
+    { id = "alejandra", name = "alejandra", language = "system", types = ["nix"], entry = "alejandra --quiet" },
+    { id = "markdownlint", name = "markdownlint", language = "system", types = ["markdown"], entry = "markdownlint" },
+    { id = "yamllint", name = "yamllint", language = "system", types = ["yaml"], entry = "yamllint --strict" },
+    { id = "ruff", name = "ruff", language = "system", types = ["python"], entry = "ruff check --fix" },
+    { id = "ruff-format", name = "ruff format", language = "system", types = ["python"], entry = "ruff format" },
+    { id = "convco", name = "convco", language = "system", stages = ["commit-msg"], entry = "sh -c 'convco check --from-stdin --strip < \"$1\"' --" },
+]
